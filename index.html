@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0d0f14" />
+<title>Vida — Painel pessoal</title>
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./favicon.ico" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main id="app">
+    <!-- ===== INÍCIO ===== -->
+    <section id="view-home" class="view">
+      <header class="view-header">
+        <h1>Vida</h1>
+        <p class="view-sub" id="home-date"></p>
+      </header>
+
+      <div class="card-grid">
+        <div class="card card--finance">
+          <span class="card-label">Saldo</span>
+          <span class="card-value" id="home-balance">R$ 0,00</span>
+        </div>
+        <div class="card card--habits">
+          <span class="card-label">Hábitos hoje</span>
+          <span class="card-value" id="home-habits">0/0</span>
+        </div>
+        <div class="card card--journal">
+          <span class="card-label">Diário de hoje</span>
+          <span class="card-value" id="home-journal">Não registrado</span>
+        </div>
+      </div>
+
+      <h2 class="section-title">Últimas transações</h2>
+      <div id="home-recent-tx" class="list"></div>
+
+      <h2 class="section-title">Backup dos dados</h2>
+      <div class="backup-row">
+        <button id="export-btn" class="btn btn--ghost">
+          <svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Exportar dados
+        </button>
+        <button id="import-btn" class="btn btn--ghost">
+          <svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 15V3m0 0l-4 4m4-4l4 4M5 21h14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Importar dados
+        </button>
+        <input type="file" id="import-file" accept="application/json" class="hidden" />
+      </div>
+      <p class="backup-hint">Exporta tudo em um arquivo .json. Importar substitui os dados atuais do dispositivo.</p>
+    </section>
+
+    <!-- ===== FINANÇAS ===== -->
+    <section id="view-finance" class="view hidden">
+      <header class="view-header view-header--finance">
+        <h1>Finanças</h1>
+      </header>
+
+      <div class="balance-hero" id="finance-balance">R$ 0,00</div>
+
+      <form id="finance-form" class="form">
+        <div class="segmented" id="finance-type">
+          <button type="button" class="segmented-btn active" data-type="expense">Despesa</button>
+          <button type="button" class="segmented-btn" data-type="income">Receita</button>
+        </div>
+        <div class="form-row">
+          <input type="number" id="finance-amount" placeholder="Valor (R$)" step="0.01" min="0" required />
+          <input type="date" id="finance-date" required />
+        </div>
+        <div class="form-row">
+          <select id="finance-category" required></select>
+        </div>
+        <input type="text" id="finance-desc" placeholder="Descrição (opcional)" />
+        <button type="submit" id="finance-submit" class="btn btn--finance">Adicionar</button>
+      </form>
+
+      <h2 class="section-title">Gasto por categoria (30 dias)</h2>
+      <div id="finance-chart-categories" class="chart-box"></div>
+
+      <h2 class="section-title">Tendência de saldo (30 dias)</h2>
+      <div id="finance-chart-trend" class="chart-box"></div>
+
+      <h2 class="section-title">Histórico</h2>
+      <div id="finance-list" class="list"></div>
+    </section>
+
+    <!-- ===== HÁBITOS ===== -->
+    <section id="view-habits" class="view hidden">
+      <header class="view-header view-header--habits">
+        <h1>Hábitos</h1>
+        <button id="habit-add-btn" class="icon-btn">+</button>
+      </header>
+
+      <div id="habit-form-wrap" class="form hidden">
+        <div class="form-row">
+          <input type="text" id="habit-name" placeholder="Nome do hábito" maxlength="30" />
+        </div>
+        <div class="form-row">
+          <input type="text" id="habit-icon" placeholder="Emoji" maxlength="4" value="✓" style="max-width:70px" />
+          <input type="color" id="habit-color" value="#a855f7" />
+        </div>
+        <div class="form-row">
+          <button type="button" id="habit-save-btn" class="btn btn--habits">Salvar hábito</button>
+          <button type="button" id="habit-cancel-btn" class="btn btn--ghost">Cancelar</button>
+        </div>
+      </div>
+
+      <div id="habits-list" class="list"></div>
+    </section>
+
+    <!-- ===== DIÁRIO ===== -->
+    <section id="view-journal" class="view hidden">
+      <header class="view-header view-header--journal">
+        <h1>Diário</h1>
+        <p class="view-sub" id="journal-date-label"></p>
+      </header>
+
+      <form id="journal-form" class="form">
+        <div class="scale-group">
+          <label>Humor <span id="journal-mood-val">3</span>/5</label>
+          <input type="range" id="journal-mood" min="1" max="5" value="3" />
+        </div>
+        <div class="scale-group">
+          <label>Energia <span id="journal-energy-val">3</span>/5</label>
+          <input type="range" id="journal-energy" min="1" max="5" value="3" />
+        </div>
+        <div class="scale-group">
+          <label>Estresse <span id="journal-stress-val">3</span>/5</label>
+          <input type="range" id="journal-stress" min="1" max="5" value="3" />
+        </div>
+        <div class="scale-group">
+          <label>Qualidade do sono <span id="journal-sleepq-val">3</span>/5</label>
+          <input type="range" id="journal-sleepq" min="1" max="5" value="3" />
+        </div>
+        <div class="form-row">
+          <input type="number" id="journal-sleephours" placeholder="Horas de sono" step="0.5" min="0" max="24" />
+        </div>
+
+        <label class="tags-label">Marcadores rápidos</label>
+        <div id="journal-tags" class="tags"></div>
+
+        <textarea id="journal-notes" placeholder="Quer desabafar? Escreva aqui (opcional)" rows="4"></textarea>
+
+        <button type="submit" class="btn btn--journal">Salvar diário de hoje</button>
+      </form>
+    </section>
+
+    <!-- ===== PAINEL ===== -->
+    <section id="view-panel" class="view hidden">
+      <header class="view-header view-header--panel">
+        <h1>Painel</h1>
+        <p class="view-sub">Correlações dos últimos 30 dias</p>
+      </header>
+      <div id="panel-content"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-view="home">
+      <svg class="tab-icon" viewBox="0 0 24 24"><path d="M4 11.5L12 4l8 7.5M6 10v9a1 1 0 001 1h3v-6h4v6h3a1 1 0 001-1v-9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <small>Início</small>
+    </button>
+    <button class="tab" data-view="finance">
+      <svg class="tab-icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2" stroke-linecap="round"/></svg>
+      <small>Finanças</small>
+    </button>
+    <button class="tab" data-view="habits">
+      <svg class="tab-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.3 2.3L15.5 10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <small>Hábitos</small>
+    </button>
+    <button class="tab" data-view="journal">
+      <svg class="tab-icon" viewBox="0 0 24 24"><path d="M6 3.5h10.5A1.5 1.5 0 0118 5v15.5H7.5A1.5 1.5 0 016 19V3.5z"/><path d="M6 3.5H5a1.5 1.5 0 00-1.5 1.5v13A1.5 1.5 0 005 19.5h1M9.5 8h5M9.5 11.5h5" stroke-linecap="round"/></svg>
+      <small>Diário</small>
+    </button>
+    <button class="tab" data-view="panel">
+      <svg class="tab-icon" viewBox="0 0 24 24"><path d="M5 19V10M12 19V5M19 19v-6" stroke-linecap="round"/></svg>
+      <small>Painel</small>
+    </button>
+  </nav>
+
+  <div id="confirm-modal" class="confirm-overlay hidden">
+    <div class="confirm-box">
+      <p id="confirm-message">Tem certeza?</p>
+      <div class="confirm-actions">
+        <button id="confirm-cancel" class="btn btn--ghost">Cancelar</button>
+        <button id="confirm-ok" class="btn btn--danger">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
